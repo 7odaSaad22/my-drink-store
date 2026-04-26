@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}إدارة المنتجات{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1><i class="fas fa-box"></i> إدارة المنتجات</h1>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">الرئيسية</a>
+            <a href="{{ url_for('admin_products') }}" class="active">المنتجات</a>
+            <a href="{{ url_for('admin_orders') }}">الطلبات</a>
+            <a href="{{ url_for('admin_categories') }}">التصنيفات</a>
+        </nav>
+    </div>
+</section>
+
+<section class="section admin-section">
+    <div class="container">
+        <!-- Add Product Form -->
+        <div class="admin-card">
+            <h3><i class="fas fa-plus-circle"></i> إضافة منتج جديد</h3>
+            <form action="{{ url_for('admin_add_product') }}" method="POST" class="admin-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>اسم المنتج *</label>
+                        <input type="text" name="name" class="form-input" required placeholder="مثال: بابونج مجفف">
+                    </div>
+                    <div class="form-group">
+                        <label>التصنيف</label>
+                        <select name="category_id" class="form-input">
+                            <option value="">-- اختر تصنيف --</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر (جنيه) *</label>
+                        <input type="number" name="price" class="form-input" required step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>السعر القديم (جنيه)</label>
+                        <input type="number" name="old_price" class="form-input" step="0.01" min="0" placeholder="اتركه فارغ إذا لا يوجد خصم">
+                    </div>
+                    <div class="form-group">
+                        <label>المخزون</label>
+                        <input type="number" name="stock" class="form-input" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>الوحدة</label>
+                        <input type="text" name="unit" class="form-input" value="جرام">
+                    </div>
+                    <div class="form-group">
+                        <label>الوزن/الحجم</label>
+                        <input type="text" name="weight" class="form-input" value="100 جرام" placeholder="مثال: 100 جرام">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط الصورة</label>
+                        <input type="url" name="image_url" class="form-input" placeholder="https://...">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>الوصف</label>
+                        <textarea name="description" class="form-input" rows="3" placeholder="وصف المنتج..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="is_featured" value="1"> منتج مميز
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> إضافة المنتج
+                </button>
+            </form>
+        </div>
+
+        <!-- Products List -->
+        <div class="admin-card">
+            <h3><i class="fas fa-list"></i> قائمة المنتجات ({{ products|length }})</h3>
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الصورة</th>
+                            <th>المنتج</th>
+                            <th>التصنيف</th>
+                            <th>السعر</th>
+                            <th>المخزون</th>
+                            <th>مميز</th>
+                            <th>الحالة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr class="{% if not product.is_active %}inactive-row{% endif %}">
+                            <td>{{ product.id }}</td>
+                            <td>
+                                <img src="{{ product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="" class="table-img">
+                            </td>
+                            <td>
+                                <strong>{{ product.name }}</strong><br>
+                                <small>{{ product.weight }}</small>
+                            </td>
+                            <td>{{ product.category_name or '-' }}</td>
+                            <td>
+                                {{ "%.0f"|format(product.price) }} جنيه
+                                {% if product.old_price %}
+                                <br><small class="old-price">{{ "%.0f"|format(product.old_price) }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.stock }}</td>
+                            <td>{% if product.is_featured %}<i class="fas fa-star text-gold"></i>{% else %}-{% endif %}</td>
+                            <td>
+                                {% if product.is_active %}
+                                <span class="status-badge status-completed">نشط</span>
+                                {% else %}
+                                <span class="status-badge status-cancelled">محذوف</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin_edit_product', product_id=product.id) }}" class="btn btn-sm btn-edit" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if product.is_active %}
+                                <form action="{{ url_for('admin_delete_product', product_id=product.id) }}" method="POST" style="display:inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المنتج؟')">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}سلة التسوق{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-shopping-cart"></i> سلة التسوق</h1>
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">الرئيسية</a>
+            <span>/</span>
+            <span>سلة التسوق</span>
+        </nav>
+    </div>
+</section>
+
+<section class="section cart-section">
+    <div class="container">
+        {% if items %}
+        <div class="cart-layout">
+            <div class="cart-items">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>السعر</th>
+                            <th>الكمية</th>
+                            <th>الإجمالي</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="cart-product">
+                                <img src="{{ item.product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ item.product.name }}">
+                                <div>
+                                    <a href="{{ url_for('product_detail', product_id=item.product.id) }}">
+                                        <h4>{{ item.product.name }}</h4>
+                                    </a>
+                                    <span class="cart-weight">{{ item.product.weight }}</span>
+                                </div>
+                            </td>
+                            <td class="cart-price">{{ "%.0f"|format(item.product.price) }} جنيه</td>
+                            <td class="cart-quantity">
+                                <form action="{{ url_for('update_cart', product_id=item.product.id) }}" method="POST" class="qty-form">
+                                    <div class="quantity-controls small">
+                                        <button type="button" class="qty-btn qty-minus" onclick="updateQty(this, -1)">-</button>
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="qty-input" onchange="this.form.submit()">
+                                        <button type="button" class="qty-btn qty-plus" onclick="updateQty(this, 1)">+</button>
+                                    </div>
+                                </form>
+                            </td>
+                            <td class="cart-subtotal">{{ "%.0f"|format(item.subtotal) }} جنيه</td>
+                            <td class="cart-remove">
+                                <a href="{{ url_for('remove_from_cart', product_id=item.product.id) }}" class="remove-btn" title="إزالة">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="cart-summary">
+                <h3>ملخص الطلب</h3>
+                <div class="summary-row">
+                    <span>عدد المنتجات</span>
+                    <span>{{ items|length }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>المجموع الفرعي</span>
+                    <span>{{ "%.0f"|format(total) }} جنيه</span>
+                </div>
+                <div class="summary-row">
+                    <span>التوصيل</span>
+                    <span class="free-shipping">مجاني</span>
+                </div>
+                <hr>
+                <div class="summary-row total-row">
+                    <span>الإجمالي</span>
+                    <span>{{ "%.0f"|format(total) }} جنيه</span>
+                </div>
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg btn-block">
+                    <i class="fas fa-credit-card"></i> إتمام الطلب
+                </a>
+                <a href="{{ url_for('products') }}" class="btn btn-outline btn-block">
+                    <i class="fas fa-arrow-right"></i> متابعة التسوق
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-shopping-cart"></i>
+            <h3>السلة فارغة</h3>
+            <p>لم تقم بإضافة أي منتجات بعد</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">تصفح المنتجات</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateQty(btn, delta) {
+    const form = btn.closest('form');
+    const input = form.querySelector('.qty-input');
+    let val = parseInt(input.value) + delta;
+    const max = parseInt(input.getAttribute('max'));
+    if (val < 0) val = 0;
+    if (val > max) val = max;
+    input.value = val;
+    form.submit();
+}
+</script>
+{% endblock %}

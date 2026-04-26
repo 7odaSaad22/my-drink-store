@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}إدارة الطلبات{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1><i class="fas fa-shopping-bag"></i> إدارة الطلبات</h1>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">الرئيسية</a>
+            <a href="{{ url_for('admin_products') }}">المنتجات</a>
+            <a href="{{ url_for('admin_orders') }}" class="active">الطلبات</a>
+            <a href="{{ url_for('admin_categories') }}">التصنيفات</a>
+        </nav>
+    </div>
+</section>
+
+<section class="section admin-section">
+    <div class="container">
+        <div class="admin-card">
+            <div class="card-header-flex">
+                <h3><i class="fas fa-filter"></i> تصفية الطلبات</h3>
+                <div class="filter-buttons">
+                    <a href="{{ url_for('admin_orders') }}" class="btn btn-sm {% if not status_filter %}active{% endif %}">الكل</a>
+                    <a href="{{ url_for('admin_orders', status='pending') }}" class="btn btn-sm {% if status_filter == 'pending' %}active{% endif %}">قيد الانتظار</a>
+                    <a href="{{ url_for('admin_orders', status='confirmed') }}" class="btn btn-sm {% if status_filter == 'confirmed' %}active{% endif %}">مؤكد</a>
+                    <a href="{{ url_for('admin_orders', status='shipped') }}" class="btn btn-sm {% if status_filter == 'shipped' %}active{% endif %}">تم الشحن</a>
+                    <a href="{{ url_for('admin_orders', status='completed') }}" class="btn btn-sm {% if status_filter == 'completed' %}active{% endif %}">مكتمل</a>
+                    <a href="{{ url_for('admin_orders', status='cancelled') }}" class="btn btn-sm {% if status_filter == 'cancelled' %}active{% endif %}">ملغي</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            {% if orders %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>العميل</th>
+                            <th>الهاتف</th>
+                            <th>المدينة</th>
+                            <th>الإجمالي</th>
+                            <th>الحالة</th>
+                            <th>التاريخ</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.customer_name or order.user_name or 'زائر' }}</td>
+                            <td>{{ order.customer_phone or '-' }}</td>
+                            <td>{{ order.customer_city or '-' }}</td>
+                            <td>{{ "%.0f"|format(order.total) }} جنيه</td>
+                            <td>
+                                <span class="status-badge status-{{ order.status }}">
+                                    {% if order.status == 'pending' %}قيد الانتظار
+                                    {% elif order.status == 'confirmed' %}مؤكد
+                                    {% elif order.status == 'shipped' %}تم الشحن
+                                    {% elif order.status == 'completed' %}مكتمل
+                                    {% elif order.status == 'cancelled' %}ملغي
+                                    {% else %}{{ order.status }}{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_order_detail', order_id=order.id) }}" class="btn btn-sm">
+                                    <i class="fas fa-eye"></i> عرض
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>لا توجد طلبات</h3>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}تم الطلب بنجاح{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="success-page">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>تم إرسال طلبك بنجاح!</h1>
+            <p class="success-message">شكراً لك، سيتم التواصل معك قريباً لتأكيد الطلب</p>
+
+            <div class="order-details-card">
+                <h3>تفاصيل الطلب #{{ order.id }}</h3>
+                <div class="order-info-grid">
+                    <div><strong>رقم الطلب:</strong> #{{ order.id }}</div>
+                    <div><strong>الحالة:</strong> <span class="status-badge status-pending">قيد الانتظار</span></div>
+                    <div><strong>الاسم:</strong> {{ order.customer_name }}</div>
+                    <div><strong>الهاتف:</strong> {{ order.customer_phone }}</div>
+                    <div><strong>العنوان:</strong> {{ order.customer_address }}, {{ order.customer_city }}</div>
+                    <div><strong>الإجمالي:</strong> {{ "%.0f"|format(order.total) }} جنيه</div>
+                </div>
+
+                <h4>المنتجات:</h4>
+                <table class="simple-table">
+                    <thead>
+                        <tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ "%.0f"|format(item.price * item.quantity) }} جنيه</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="success-actions">
+                <a href="{{ url_for('products') }}" class="btn btn-primary">متابعة التسوق</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">العودة للرئيسية</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

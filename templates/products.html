@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}المنتجات{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>{% if active_category %}{{ active_category.icon }} {{ active_category.name }}{% else %}جميع المنتجات{% endif %}</h1>
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">الرئيسية</a>
+            <span>/</span>
+            {% if active_category %}
+            <a href="{{ url_for('products') }}">المنتجات</a>
+            <span>/</span>
+            <span>{{ active_category.name }}</span>
+            {% else %}
+            <span>المنتجات</span>
+            {% endif %}
+        </nav>
+    </div>
+</section>
+
+<section class="section products-page">
+    <div class="container">
+        <div class="products-layout">
+            <!-- Sidebar -->
+            <aside class="products-sidebar">
+                <div class="sidebar-section">
+                    <h3>البحث</h3>
+                    <form action="{{ url_for('products') }}" method="GET" class="search-form">
+                        {% if active_category %}
+                        <input type="hidden" name="category" value="{{ active_category.id }}">
+                        {% endif %}
+                        <div class="search-input-wrap">
+                            <input type="text" name="search" placeholder="ابحث عن منتج..." value="{{ search }}" class="form-input">
+                            <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>التصنيفات</h3>
+                    <ul class="category-list">
+                        <li>
+                            <a href="{{ url_for('products') }}" class="{% if not active_category %}active{% endif %}">
+                                <i class="fas fa-th-large"></i> الكل
+                            </a>
+                        </li>
+                        {% for cat in categories %}
+                        <li>
+                            <a href="{{ url_for('products', category=cat.id) }}" class="{% if active_category and active_category.id == cat.id %}active{% endif %}">
+                                {{ cat.icon }} {{ cat.name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>ترتيب حسب</h3>
+                    <ul class="sort-list">
+                        <li><a href="?{% if active_category %}category={{ active_category.id }}&{% endif %}sort=newest{% if search %}&search={{ search }}{% endif %}" class="{% if sort == 'newest' %}active{% endif %}">الأحدث</a></li>
+                        <li><a href="?{% if active_category %}category={{ active_category.id }}&{% endif %}sort=price_low{% if search %}&search={{ search }}{% endif %}" class="{% if sort == 'price_low' %}active{% endif %}">السعر: من الأقل</a></li>
+                        <li><a href="?{% if active_category %}category={{ active_category.id }}&{% endif %}sort=price_high{% if search %}&search={{ search }}{% endif %}" class="{% if sort == 'price_high' %}active{% endif %}">السعر: من الأعلى</a></li>
+                        <li><a href="?{% if active_category %}category={{ active_category.id }}&{% endif %}sort=name{% if search %}&search={{ search }}{% endif %}" class="{% if sort == 'name' %}active{% endif %}">الاسم</a></li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Products Grid -->
+            <div class="products-main">
+                <div class="products-header">
+                    <p class="results-count">{{ products|length }} منتج</p>
+                </div>
+                {% if products %}
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                            <div class="product-image">
+                                <img src="{{ product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ product.name }}" loading="lazy">
+                                {% if product.old_price %}
+                                <span class="product-badge badge-sale">خصم</span>
+                                {% endif %}
+                                {% if product.is_featured %}
+                                <span class="product-badge badge-featured">مميز</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category_name }}</span>
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                                <h3 class="product-name">{{ product.name }}</h3>
+                            </a>
+                            <p class="product-weight">{{ product.weight }}</p>
+                            <div class="product-price">
+                                <span class="current-price">{{ "%.0f"|format(product.price) }} جنيه</span>
+                                {% if product.old_price %}
+                                <span class="old-price">{{ "%.0f"|format(product.old_price) }} جنيه</span>
+                                {% endif %}
+                            </div>
+                            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-cart">
+                                    <i class="fas fa-cart-plus"></i> أضف للسلة
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>لا توجد منتجات</h3>
+                    <p>لم يتم العثور على منتجات تطابق بحثك</p>
+                    <a href="{{ url_for('products') }}" class="btn btn-primary">عرض جميع المنتجات</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
