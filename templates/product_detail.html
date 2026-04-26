@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">الرئيسية</a>
+            <span>/</span>
+            <a href="{{ url_for('products') }}">المنتجات</a>
+            <span>/</span>
+            {% if product.category_name %}
+            <a href="{{ url_for('products', category=product.category_id) }}">{{ product.category_name }}</a>
+            <span>/</span>
+            {% endif %}
+            <span>{{ product.name }}</span>
+        </nav>
+    </div>
+</section>
+
+<section class="section product-detail-section">
+    <div class="container">
+        <div class="product-detail">
+            <div class="product-detail-image">
+                <img src="{{ product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ product.name }}">
+                {% if product.old_price %}
+                <span class="product-badge badge-sale detail-badge">
+                    خصم {{ "%.0f"|format(((product.old_price - product.price) / product.old_price) * 100) }}%
+                </span>
+                {% endif %}
+            </div>
+            <div class="product-detail-info">
+                <span class="product-category">{{ product.category_name }}</span>
+                <h1>{{ product.name }}</h1>
+                <div class="product-price detail-price">
+                    <span class="current-price">{{ "%.0f"|format(product.price) }} جنيه</span>
+                    {% if product.old_price %}
+                    <span class="old-price">{{ "%.0f"|format(product.old_price) }} جنيه</span>
+                    <span class="save-amount">وفر {{ "%.0f"|format(product.old_price - product.price) }} جنيه</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-weight-hanging"></i>
+                        <span>الوزن: {{ product.weight }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-box"></i>
+                        <span>المتاح: {{ product.stock }} {{ product.unit }}</span>
+                    </div>
+                    <div class="meta-item stock-status {% if product.stock > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                        <i class="fas fa-{% if product.stock > 0 %}check-circle{% else %}times-circle{% endif %}"></i>
+                        <span>{% if product.stock > 0 %}متاح{% else %}غير متاح{% endif %}</span>
+                    </div>
+                </div>
+
+                <p class="product-description">{{ product.description }}</p>
+
+                {% if product.stock > 0 %}
+                <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="add-to-cart-form">
+                    <div class="quantity-selector">
+                        <label>الكمية:</label>
+                        <div class="quantity-controls">
+                            <button type="button" class="qty-btn qty-minus">-</button>
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+                            <button type="button" class="qty-btn qty-plus">+</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg btn-add-cart">
+                        <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn btn-disabled btn-lg" disabled>
+                    <i class="fas fa-times"></i> غير متاح حالياً
+                </button>
+                {% endif %}
+
+                <div class="product-guarantees">
+                    <div class="guarantee-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>منتج طبيعي 100%</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-truck"></i>
+                        <span>توصيل سريع</span>
+                    </div>
+                    <div class="guarantee-item">
+                        <i class="fas fa-undo"></i>
+                        <span>إرجاع سهل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if related %}
+<section class="section related-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>منتجات مشابهة</h2>
+        </div>
+        <div class="products-grid">
+            {% for prod in related %}
+            <div class="product-card">
+                <a href="{{ url_for('product_detail', product_id=prod.id) }}">
+                    <div class="product-image">
+                        <img src="{{ prod.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ prod.name }}" loading="lazy">
+                    </div>
+                </a>
+                <div class="product-info">
+                    <span class="product-category">{{ prod.category_name }}</span>
+                    <a href="{{ url_for('product_detail', product_id=prod.id) }}">
+                        <h3 class="product-name">{{ prod.name }}</h3>
+                    </a>
+                    <div class="product-price">
+                        <span class="current-price">{{ "%.0f"|format(prod.price) }} جنيه</span>
+                        {% if prod.old_price %}
+                        <span class="old-price">{{ "%.0f"|format(prod.old_price) }} جنيه</span>
+                        {% endif %}
+                    </div>
+                    <form action="{{ url_for('add_to_cart', product_id=prod.id) }}" method="POST">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-cart">
+                            <i class="fas fa-cart-plus"></i> أضف للسلة
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const qtyInput = document.querySelector('.qty-input');
+    if (!qtyInput) return;
+    const minusBtn = document.querySelector('.qty-minus');
+    const plusBtn = document.querySelector('.qty-plus');
+    const max = parseInt(qtyInput.getAttribute('max'));
+
+    minusBtn.addEventListener('click', function() {
+        let val = parseInt(qtyInput.value);
+        if (val > 1) qtyInput.value = val - 1;
+    });
+    plusBtn.addEventListener('click', function() {
+        let val = parseInt(qtyInput.value);
+        if (val < max) qtyInput.value = val + 1;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}الرئيسية{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <h1>عطارة الخير</h1>
+        <p class="hero-subtitle">أجود المنتجات الطبيعية والأعشاب الطبية من مصادر موثوقة</p>
+        <div class="hero-features">
+            <span><i class="fas fa-leaf"></i> منتجات طبيعية 100%</span>
+            <span><i class="fas fa-truck"></i> توصيل سريع</span>
+            <span><i class="fas fa-shield-alt"></i> جودة مضمونة</span>
+        </div>
+        <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">تسوق الآن</a>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>تصنيفات المنتجات</h2>
+            <p>اختر من مجموعتنا المتنوعة</p>
+        </div>
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('products', category=cat.id) }}" class="category-card">
+                <div class="category-icon">{{ cat.icon }}</div>
+                <h3>{{ cat.name }}</h3>
+                <p>{{ cat.description }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section featured-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>منتجات مميزة</h2>
+            <p>أفضل منتجاتنا المختارة لك</p>
+        </div>
+        <div class="products-grid">
+            {% for product in featured %}
+            <div class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <div class="product-image">
+                        <img src="{{ product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ product.name }}" loading="lazy">
+                        {% if product.old_price %}
+                        <span class="product-badge badge-sale">خصم</span>
+                        {% endif %}
+                        {% if product.is_featured %}
+                        <span class="product-badge badge-featured">مميز</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category_name }}</span>
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                    </a>
+                    <p class="product-weight">{{ product.weight }}</p>
+                    <div class="product-price">
+                        <span class="current-price">{{ "%.0f"|format(product.price) }} جنيه</span>
+                        {% if product.old_price %}
+                        <span class="old-price">{{ "%.0f"|format(product.old_price) }} جنيه</span>
+                        {% endif %}
+                    </div>
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="next" value="{{ url_for('index') }}">
+                        <button type="submit" class="btn btn-cart">
+                            <i class="fas fa-cart-plus"></i> أضف للسلة
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="section-footer">
+            <a href="{{ url_for('products') }}" class="btn btn-outline">عرض جميع المنتجات <i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- Latest Products -->
+<section class="section latest-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>أحدث المنتجات</h2>
+            <p>تعرف على آخر ما وصلنا</p>
+        </div>
+        <div class="products-grid">
+            {% for product in latest %}
+            <div class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                    <div class="product-image">
+                        <img src="{{ product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ product.name }}" loading="lazy">
+                        {% if product.old_price %}
+                        <span class="product-badge badge-sale">خصم</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category_name }}</span>
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                    </a>
+                    <p class="product-weight">{{ product.weight }}</p>
+                    <div class="product-price">
+                        <span class="current-price">{{ "%.0f"|format(product.price) }} جنيه</span>
+                        {% if product.old_price %}
+                        <span class="old-price">{{ "%.0f"|format(product.old_price) }} جنيه</span>
+                        {% endif %}
+                    </div>
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="next" value="{{ url_for('index') }}">
+                        <button type="submit" class="btn btn-cart">
+                            <i class="fas fa-cart-plus"></i> أضف للسلة
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Banner -->
+<section class="features-banner">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-item">
+                <i class="fas fa-truck"></i>
+                <h3>توصيل سريع</h3>
+                <p>نوصل لباب بيتك في أسرع وقت</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-leaf"></i>
+                <h3>منتجات طبيعية</h3>
+                <p>جميع منتجاتنا طبيعية 100%</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-award"></i>
+                <h3>جودة عالية</h3>
+                <p>نضمن لك أعلى جودة</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-headset"></i>
+                <h3>خدمة عملاء</h3>
+                <p>دعم فني على مدار الساعة</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

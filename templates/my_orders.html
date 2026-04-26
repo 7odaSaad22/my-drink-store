@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}طلباتي{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-box"></i> طلباتي</h1>
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">الرئيسية</a>
+            <span>/</span>
+            <span>طلباتي</span>
+        </nav>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-card-header">
+                    <div>
+                        <strong>طلب #{{ order.id }}</strong>
+                        <span class="order-date">{{ order.created_at }}</span>
+                    </div>
+                    <span class="status-badge status-{{ order.status }}">
+                        {% if order.status == 'pending' %}قيد الانتظار
+                        {% elif order.status == 'confirmed' %}مؤكد
+                        {% elif order.status == 'shipped' %}تم الشحن
+                        {% elif order.status == 'completed' %}مكتمل
+                        {% elif order.status == 'cancelled' %}ملغي
+                        {% else %}{{ order.status }}{% endif %}
+                    </span>
+                </div>
+                <div class="order-card-body">
+                    <div class="order-info">
+                        <span><i class="fas fa-money-bill"></i> {{ "%.0f"|format(order.total) }} جنيه</span>
+                        <span><i class="fas fa-map-marker-alt"></i> {{ order.customer_city }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>لا توجد طلبات</h3>
+            <p>لم تقم بإجراء أي طلبات بعد</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">تصفح المنتجات</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

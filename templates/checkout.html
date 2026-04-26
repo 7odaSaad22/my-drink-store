@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}إتمام الطلب{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-credit-card"></i> إتمام الطلب</h1>
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">الرئيسية</a>
+            <span>/</span>
+            <a href="{{ url_for('cart') }}">السلة</a>
+            <span>/</span>
+            <span>إتمام الطلب</span>
+        </nav>
+    </div>
+</section>
+
+<section class="section checkout-section">
+    <div class="container">
+        <form method="POST" class="checkout-layout">
+            <div class="checkout-form">
+                <h3><i class="fas fa-user"></i> بيانات التوصيل</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">الاسم الكامل *</label>
+                        <input type="text" id="name" name="name" class="form-input" required
+                            value="{{ user.name if user else '' }}" placeholder="أدخل اسمك الكامل">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">رقم الهاتف *</label>
+                        <input type="tel" id="phone" name="phone" class="form-input" required
+                            value="{{ user.phone if user else '' }}" placeholder="01XXXXXXXXX">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="address">العنوان بالتفصيل *</label>
+                        <input type="text" id="address" name="address" class="form-input" required
+                            value="{{ user.address if user else '' }}" placeholder="الشارع، المبنى، الشقة">
+                    </div>
+                    <div class="form-group">
+                        <label for="city">المدينة *</label>
+                        <input type="text" id="city" name="city" class="form-input" required
+                            value="{{ user.city if user else '' }}" placeholder="مثال: القاهرة">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="notes">ملاحظات إضافية</label>
+                        <textarea id="notes" name="notes" class="form-input" rows="3" placeholder="أي تعليمات خاصة للتوصيل..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-summary">
+                <h3><i class="fas fa-receipt"></i> ملخص الطلب</h3>
+                <div class="order-items">
+                    {% for item in items %}
+                    <div class="order-item">
+                        <div class="order-item-info">
+                            <img src="{{ item.product.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ item.product.name }}">
+                            <div>
+                                <h4>{{ item.product.name }}</h4>
+                                <span>{{ item.quantity }} × {{ "%.0f"|format(item.product.price) }} جنيه</span>
+                            </div>
+                        </div>
+                        <span class="order-item-total">{{ "%.0f"|format(item.subtotal) }} جنيه</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <hr>
+                <div class="summary-row">
+                    <span>المجموع الفرعي</span>
+                    <span>{{ "%.0f"|format(total) }} جنيه</span>
+                </div>
+                <div class="summary-row">
+                    <span>التوصيل</span>
+                    <span class="free-shipping">مجاني</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>الإجمالي</span>
+                    <span>{{ "%.0f"|format(total) }} جنيه</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    <i class="fas fa-check"></i> تأكيد الطلب
+                </button>
+                <p class="checkout-note">
+                    <i class="fas fa-lock"></i> الدفع عند الاستلام
+                </p>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

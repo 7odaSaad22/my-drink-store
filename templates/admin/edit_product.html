@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}تعديل {{ product.name }}{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1><i class="fas fa-edit"></i> تعديل المنتج</h1>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">الرئيسية</a>
+            <a href="{{ url_for('admin_products') }}">المنتجات</a>
+            <a href="{{ url_for('admin_orders') }}">الطلبات</a>
+            <a href="{{ url_for('admin_categories') }}">التصنيفات</a>
+        </nav>
+    </div>
+</section>
+
+<section class="section admin-section">
+    <div class="container">
+        <div class="admin-card">
+            <h3><i class="fas fa-edit"></i> تعديل: {{ product.name }}</h3>
+            <form action="{{ url_for('admin_edit_product', product_id=product.id) }}" method="POST" class="admin-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>اسم المنتج *</label>
+                        <input type="text" name="name" class="form-input" required value="{{ product.name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>التصنيف</label>
+                        <select name="category_id" class="form-input">
+                            <option value="">-- اختر تصنيف --</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if product.category_id == cat.id %}selected{% endif %}>
+                                {{ cat.icon }} {{ cat.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر (جنيه) *</label>
+                        <input type="number" name="price" class="form-input" required step="0.01" value="{{ product.price }}">
+                    </div>
+                    <div class="form-group">
+                        <label>السعر القديم (جنيه)</label>
+                        <input type="number" name="old_price" class="form-input" step="0.01" value="{{ product.old_price or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>المخزون</label>
+                        <input type="number" name="stock" class="form-input" value="{{ product.stock }}">
+                    </div>
+                    <div class="form-group">
+                        <label>الوحدة</label>
+                        <input type="text" name="unit" class="form-input" value="{{ product.unit }}">
+                    </div>
+                    <div class="form-group">
+                        <label>الوزن/الحجم</label>
+                        <input type="text" name="weight" class="form-input" value="{{ product.weight }}">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط الصورة</label>
+                        <input type="url" name="image_url" class="form-input" value="{{ product.image_url or '' }}">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>الوصف</label>
+                        <textarea name="description" class="form-input" rows="3">{{ product.description or '' }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="is_featured" value="1" {% if product.is_featured %}checked{% endif %}> منتج مميز
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="is_active" value="1" {% if product.is_active %}checked{% endif %}> نشط
+                        </label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> حفظ التغييرات
+                    </button>
+                    <a href="{{ url_for('admin_products') }}" class="btn btn-outline">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
