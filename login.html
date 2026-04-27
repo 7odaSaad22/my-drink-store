@@ -5,20 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل الدخول - متجر المشروبات</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .auth-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        .btn-main { width: 100%; padding: 12px; background: #e67e22; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .switch { margin-top: 20px; font-size: 14px; }
-        .switch a { color: #e67e22; text-decoration: none; font-weight: bold; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .auth-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; text-align: center; animation: fadeIn 0.5s; }
+        .auth-box h2 { color: #333; margin-bottom: 10px; }
+        .auth-box p.subtitle { color: #888; margin-bottom: 25px; font-size: 14px; }
+        .form-group { margin-bottom: 15px; text-align: right; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 14px; }
+        input { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; box-sizing: border-box; font-size: 14px; transition: border-color 0.3s; }
+        input:focus { outline: none; border-color: #667eea; }
+        .btn-main { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .switch { margin-top: 20px; font-size: 14px; color: #666; }
+        .switch a { color: #667eea; text-decoration: none; font-weight: bold; }
+        .switch a:hover { text-decoration: underline; }
+        .error-msg { color: #f44336; font-size: 13px; margin-top: 10px; display: none; padding: 8px; background: #ffebee; border-radius: 8px; }
+        .logo { font-size: 48px; margin-bottom: 10px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
     <div class="auth-box">
-        <h2>تسجيل الدخول</h2>
+        <div class="logo">☕</div>
+        <h2>متجر المشروبات</h2>
+        <p class="subtitle">سجّل دخولك عشان تطلب</p>
         <form id="loginForm">
-            <input type="text" id="username" placeholder="اسم المستخدم" required>
-            <input type="password" id="password" placeholder="كلمة المرور" required>
+            <div class="form-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="username" placeholder="اسم المستخدم" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="password" placeholder="كلمة المرور" required>
+            </div>
+            <p class="error-msg" id="errorMsg"></p>
             <button type="submit" class="btn-main">دخول</button>
         </form>
         <p class="switch">ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a></p>
@@ -29,23 +48,35 @@
             e.preventDefault();
             const user = document.getElementById('username').value.trim();
             const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.style.display = 'none';
 
-            // بيانات الأدمن والعملاء المأخوذة من مشروعك
             const admins = { 'HITLER': '1234', 'manager': '5678' };
-            const customers = { 'أحمد': {pw:'1234', id:1}, 'محمد': {pw:'5678', id:2}, 'فاطمة': {pw:'9012', id:3} };
+            const defaultCustomers = { '\u0623\u062d\u0645\u062f': {pw:'1234', id:1}, '\u0645\u062d\u0645\u062f': {pw:'5678', id:2}, '\u0641\u0627\u0637\u0645\u0629': {pw:'9012', id:3} };
 
             if (admins[user] && admins[user] === pass) {
                 localStorage.setItem('adminUser', user);
                 window.location.href = "admin.html";
-            } else if (customers[user] && customers[user].pw === pass) {
-                localStorage.setItem('currentCustomer', user);
-                localStorage.setItem('customerId', customers[user].id);
-                window.location.href = "index.html";
-            } else {
-                if(confirm("الحساب غير مسجل، هل تريد الانتقال لصفحة التسجيل؟")) {
-                    window.location.href = "signup.html";
-                }
+                return;
             }
+
+            if (defaultCustomers[user] && defaultCustomers[user].pw === pass) {
+                localStorage.setItem('currentCustomer', user);
+                localStorage.setItem('customerId', defaultCustomers[user].id);
+                window.location.href = "index.html";
+                return;
+            }
+
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || {};
+            if (registeredUsers[user] && registeredUsers[user].pw === pass) {
+                localStorage.setItem('currentCustomer', registeredUsers[user].fullName || user);
+                localStorage.setItem('customerId', registeredUsers[user].id);
+                window.location.href = "index.html";
+                return;
+            }
+
+            errorMsg.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+            errorMsg.style.display = 'block';
         };
     </script>
 </body>

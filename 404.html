@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - الصفحة غير موجودة</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; color: white; text-align: center; }
+        .container { animation: fadeIn 0.6s; }
+        .error-code { font-size: 120px; font-weight: bold; margin: 0; line-height: 1; text-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .error-icon { font-size: 80px; margin: 20px 0; }
+        h2 { font-size: 28px; margin: 10px 0; }
+        p { font-size: 16px; opacity: 0.9; margin-bottom: 30px; }
+        .btn-home { display: inline-block; padding: 14px 32px; background: white; color: #667eea; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-home:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p class="error-code">404</p>
+        <div class="error-icon">☕</div>
+        <h2>الصفحة غير موجودة!</h2>
+        <p>يبدو إن الصفحة دي اتبخرت زي القهوة... جرب ترجع للصفحة الرئيسية</p>
+        <a href="login.html" class="btn-home">العودة للرئيسية</a>
+    </div>
+</body>
+</html>
