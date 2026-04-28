@@ -1,4 +1,4 @@
-   * {
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -11,9 +11,192 @@ body {
     direction: rtl;
     color: #333;
     min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
 }
 
-/* الحاويات الأساسية */
+/* ============= Dark Mode ============= */
+body.dark-mode {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+}
+
+body.dark-mode .card,
+body.dark-mode .order-summary,
+body.dark-mode .tab-content,
+body.dark-mode .inventory-card,
+body.dark-mode .report-content,
+body.dark-mode .order-card {
+    background: #1e2a3a;
+    color: #e0e0e0;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+body.dark-mode .card h3,
+body.dark-mode .products-section h2,
+body.dark-mode .order-summary h2,
+body.dark-mode h2,
+body.dark-mode .inventory-card h3,
+body.dark-mode .report-header h3 {
+    color: #e0e0e0;
+}
+
+body.dark-mode .card p,
+body.dark-mode .card .product-price {
+    color: #b0b0b0;
+}
+
+body.dark-mode .tab-btn {
+    background: #1e2a3a;
+    color: #b0b0b0;
+    border-color: #2d3748;
+}
+
+body.dark-mode .tab-btn.active {
+    color: white;
+}
+
+body.dark-mode .admin-table td {
+    border-bottom-color: #2d3748;
+    color: #e0e0e0;
+}
+
+body.dark-mode .admin-table tr:hover {
+    background: #2d3748;
+}
+
+body.dark-mode .search-bar input {
+    background: #1e2a3a;
+    color: #e0e0e0;
+    border-color: #2d3748;
+}
+
+body.dark-mode .search-bar input::placeholder {
+    color: #888;
+}
+
+body.dark-mode .order-items {
+    border-bottom-color: #2d3748;
+}
+
+body.dark-mode .order-item {
+    border-bottom-color: #2d3748;
+}
+
+body.dark-mode .quantity-selector input,
+body.dark-mode .quantity-input input {
+    background: #2d3748;
+    color: #e0e0e0;
+    border-color: #3d4a5c;
+}
+
+body.dark-mode textarea {
+    background: #1e2a3a;
+    color: #e0e0e0;
+    border-color: #2d3748;
+}
+
+/* ============= Toast Notifications ============= */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.toast {
+    padding: 12px 24px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.3s, transform 0.3s;
+    min-width: 250px;
+    justify-content: center;
+}
+
+.toast-show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast-icon {
+    font-size: 18px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+}
+
+.toast-success { background: linear-gradient(135deg, #4CAF50, #45a049); }
+.toast-error { background: linear-gradient(135deg, #f44336, #da190b); }
+.toast-warning { background: linear-gradient(135deg, #ff9800, #e68a00); }
+.toast-info { background: linear-gradient(135deg, #2196F3, #0b7dda); }
+
+/* ============= Search Bar ============= */
+.search-bar {
+    margin: 20px 0 10px;
+}
+
+.search-bar input {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 16px;
+    background: white;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.search-bar input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+}
+
+/* ============= Dark Mode Button ============= */
+.dark-mode-btn {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    padding: 8px 12px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.dark-mode-btn:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* ============= Product Icons ============= */
+.product-icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
+.product-price {
+    color: #667eea;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+/* ============= Main Containers ============= */
 .main-container {
     min-height: 100vh;
     display: flex;
@@ -27,7 +210,7 @@ body {
     width: 100%;
 }
 
-/* تسجيل الدخول */
+/* ============= Auth ============= */
 .auth-container {
     display: flex;
     align-items: center;
@@ -94,7 +277,7 @@ body {
     transform: translateY(-2px);
 }
 
-/* الرؤوس */
+/* ============= Headers ============= */
 header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
@@ -117,7 +300,7 @@ header h1 {
 .user-info {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 12px;
 }
 
 .logout-btn {
@@ -136,7 +319,7 @@ header h1 {
     color: #667eea;
 }
 
-/* بطاقات المنتجات */
+/* ============= Product Cards ============= */
 .orders-layout {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -173,7 +356,7 @@ header h1 {
 .card h3 {
     color: #333;
     font-size: 16px;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
 }
 
 .card p {
@@ -181,7 +364,7 @@ header h1 {
     margin-bottom: 10px;
 }
 
-/* التحكم بالكمية */
+/* ============= Quantity Controls ============= */
 .quantity-selector {
     display: flex;
     align-items: center;
@@ -217,7 +400,7 @@ header h1 {
     text-align: center;
 }
 
-/* الأزرار */
+/* ============= Buttons ============= */
 button {
     border: none;
     border-radius: 8px;
@@ -238,6 +421,18 @@ button {
     background: #45a049;
 }
 
+.add-all-btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+    font-size: 14px;
+}
+
+.add-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76,175,80,0.3);
+}
+
 .submit-btn {
     width: 100%;
     padding: 12px;
@@ -245,6 +440,11 @@ button {
     color: white;
     font-size: 16px;
     margin-bottom: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102,126,234,0.4);
 }
 
 .clear-btn {
@@ -258,7 +458,7 @@ button {
     background: #da190b;
 }
 
-/* سلة الطلب */
+/* ============= Order Summary ============= */
 .order-summary {
     background: white;
     padding: 20px;
@@ -303,10 +503,69 @@ button {
 }
 
 .order-total h3 {
-    margin: 0;
+    margin: 5px 0;
 }
 
-/* التبويبات */
+/* ============= Order Tracking Cards ============= */
+.orders-tracking {
+    margin-top: 30px;
+}
+
+.orders-tracking h2 {
+    margin-bottom: 15px;
+}
+
+.orders-history {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.order-card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border-right: 4px solid #667eea;
+    transition: transform 0.2s;
+}
+
+.order-card:hover {
+    transform: translateY(-3px);
+}
+
+.order-card.status-approved {
+    border-right-color: #4CAF50;
+}
+
+.order-card.status-pending {
+    border-right-color: #ff9800;
+}
+
+.order-card.status-rejected {
+    border-right-color: #f44336;
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.order-card-total {
+    font-weight: 700;
+    color: #667eea;
+    margin-top: 8px;
+}
+
+.order-card-date {
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+}
+
+/* ============= Tabs ============= */
 .tabs {
     display: flex;
     gap: 10px;
@@ -342,7 +601,7 @@ button {
     display: block;
 }
 
-/* الجداول */
+/* ============= Tables ============= */
 .orders-table-container {
     overflow-x: auto;
 }
@@ -427,7 +686,7 @@ button {
     background: #0b7dda;
 }
 
-/* إدارة المخزون */
+/* ============= Inventory ============= */
 .inventory-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -473,11 +732,12 @@ button {
     color: white;
 }
 
-/* التقارير */
+/* ============= Reports ============= */
 .reports-controls {
     display: flex;
     gap: 10px;
     margin-bottom: 20px;
+    flex-wrap: wrap;
 }
 
 .report-btn {
@@ -531,6 +791,18 @@ button {
     font-size: 24px;
 }
 
+.customer-report {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+}
+
+.customer-report h5 {
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
 .report-customers {
     margin-top: 20px;
 }
@@ -551,7 +823,7 @@ button {
     text-align: right;
 }
 
-/* الاستجابة */
+/* ============= Responsive ============= */
 @media (max-width: 768px) {
     .orders-layout {
         grid-template-columns: 1fr;
@@ -568,6 +840,11 @@ button {
     header {
         flex-direction: column;
         gap: 15px;
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 22px;
     }
 
     .customer-header,
@@ -579,6 +856,7 @@ button {
     .user-info {
         width: 100%;
         justify-content: center;
+        flex-wrap: wrap;
     }
 
     .tabs {
@@ -595,170 +873,133 @@ button {
 
     .admin-table th,
     .admin-table td {
-        padding: 8px;
+        padding: 8px 4px;
     }
 
     .actions {
         flex-direction: column;
     }
+
+    .search-bar input {
+        font-size: 14px;
+        padding: 12px 15px;
+    }
+
+    .orders-history {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-controls {
+        flex-direction: column;
+    }
+
+    .report-btn {
+        width: 100%;
+    }
+
+    .inventory-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .inventory-card {
+        padding: 12px;
+    }
+
+    .toast {
+        min-width: 200px;
+        font-size: 13px;
+        padding: 10px 16px;
+    }
 }
+
+@media (max-width: 480px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 18px;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+
+/* ============= General Table ============= */
 table {
     width: 100%;
     border-collapse: collapse;
     background: white;
 }
 
+body.dark-mode table {
+    background: #1e2a3a;
+}
+
 th, td {
-    border: 1px solid #ddd;
-    padding: 12px;
-    text-align: center;
-}
-
-th {
-    background-color: #6d4c41;
-    color: white;
-}
-
-/* قسم تتبع الطلبات */
-.orders-tracking {
-    margin-top: 40px;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.orders-tracking h2 {
-    color: #333;
-    margin-bottom: 20px;
-    border-bottom: 2px solid #667eea;
-    padding-bottom: 10px;
-}
-
-.orders-list {
-    display: grid;
-    gap: 15px;
-}
-
-.order-card {
-    padding: 15px;
-    border-left: 4px solid #ff9800;
-    background: #fafafa;
-    border-radius: 5px;
-    transition: all 0.3s ease;
-}
-
-.order-card.approved {
-    border-left-color: #27ae60;
-    background: #f0f9f5;
-}
-
-.order-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.order-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #ddd;
-}
-
-.order-status {
-    padding: 5px 10px;
-    border-radius: 5px;
-    font-size: 12px;
-    font-weight: bold;
-    color: white;
-}
-
-.order-status.pending {
-    background: #ff9800;
-}
-
-.order-status.approved {
-    background: #27ae60;
-}
-
-.order-card p {
-    margin: 8px 0;
-    color: #555;
-}
-
-/* تنسيقات التقرير المفصل */
-.report-section {
-    margin: 25px 0;
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.report-section h4 {
-    color: #333;
-    margin-bottom: 15px;
-    border-bottom: 2px solid #667eea;
-    padding-bottom: 10px;
-}
-
-.customer-report {
-    margin-bottom: 20px;
-    padding: 15px;
-    background: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    border-right: 4px solid #667eea;
-}
-
-.customer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #eee;
-}
-
-.customer-header h5 {
-    color: #333;
-    margin: 0;
-    font-size: 16px;
-}
-
-.customer-total {
-    background: #667eea;
-    color: white;
-    padding: 5px 15px;
-    border-radius: 5px;
-    font-weight: bold;
-}
-
-.customer-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
-.customer-table thead {
-    background: #f0f0f0;
-}
-
-.customer-table th {
-    padding: 12px;
+    padding: 10px;
     text-align: right;
-    color: #333;
-    font-weight: bold;
-    border-bottom: 2px solid #ddd;
+    border-bottom: 1px solid #eee;
 }
 
-.customer-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #eee;
+body.dark-mode th,
+body.dark-mode td {
+    border-bottom-color: #2d3748;
+}
+
+/* ============= Order Notes ============= */
+.order-notes {
+    margin: 10px 0;
+}
+
+.order-notes label {
+    font-weight: 600;
     color: #555;
 }
 
-.customer-table tr:hover {
-    background: #f9f9f9;
+body.dark-mode .order-notes label {
+    color: #b0b0b0;
+}
+
+textarea {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.3s;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+/* ============= Scrollbar ============= */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f0f0f0;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 3px;
+}
+
+body.dark-mode ::-webkit-scrollbar-track {
+    background: #1a1a2e;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: #4a5568;
 }

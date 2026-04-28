@@ -7,12 +7,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
 
     <div id="adminSection" class="main-container">
         <header class="admin-header">
             <h1>📊 لوحة تحكم الإدمن</h1>
             <div class="user-info">
                 <span id="adminNameDisplay"></span>
+                <button onclick="toggleDarkMode()" class="dark-mode-btn" title="الوضع الليلي">🌙</button>
                 <button onclick="adminLogout()" class="logout-btn">تسجيل خروج</button>
             </div>
         </header>
@@ -33,6 +36,7 @@
                                 <th>#</th>
                                 <th>اسم العميل</th>
                                 <th>المنتجات</th>
+                                <th>الإجمالي</th>
                                 <th>ملاحظات</th>
                                 <th>التاريخ</th>
                                 <th>اسم المستلم</th>
@@ -66,14 +70,48 @@
 
     <script>
         const adminUsers = { 'HITLER': { password: '1234', name: 'هتلر ' }, 'manager': { password: '5678', name: 'مدير العمليات' } };
-        const defaultInventory = { 'شاي': { key: 'p0', stock: 50, price: 15 }, 'شاي اخض': { key: 'p1', stock: 50, price: 15 }, 'يانسون': { key: 'p2', stock: 50, price: 15 }, 'نعناع': { key: 'p3', stock: 50, price: 15 }, 'كركدية': { key: 'p4', stock: 50, price: 15 }, 'قرفة': { key: 'p5', stock: 50, price: 15 }, 'جنزبيل': { key: 'p6', stock: 50, price: 15 }, 'كوفي ميكس': { key: 'p7', stock: 50, price: 15 }, 'كوفي ميكس 4*1': { key: 'p8', stock: 50, price: 15 }, 'نسكافيه3*1': { key: 'p9', stock: 50, price: 15 }, 'نسكافيه 2*1': { key: 'p10', stock: 50, price: 15 }, 'نسكافيه بلاك': { key: 'p11', stock: 50, price: 15 }, 'كابتشينو بندق': { key: 'p12', stock: 50, price: 15 }, 'كابتشينو موكا': { key: 'p13', stock: 50, price: 15 }, 'كابتشينو لاتيه': { key: 'p14', stock: 50, price: 15 }, 'هوت شوكلت': { key: 'p15', stock: 50, price: 15 }, 'قهوة تركي': { key: 'p16', stock: 50, price: 15 }, 'قهوة فرنساوي': { key: 'p17', stock: 50, price: 15 }, 'قرفة بحليب': { key: 'p18', stock: 50, price: 15 }, 'شاي بحليب': { key: 'p19', stock: 50, price: 15 } };
+        const defaultInventory = { 'شاي': { key: 'p0', stock: 50, price: 15 }, 'شاي اخضر': { key: 'p1', stock: 50, price: 15 }, 'يانسون': { key: 'p2', stock: 50, price: 15 }, 'نعناع': { key: 'p3', stock: 50, price: 15 }, 'كركدية': { key: 'p4', stock: 50, price: 15 }, 'قرفة': { key: 'p5', stock: 50, price: 15 }, 'جنزبيل': { key: 'p6', stock: 50, price: 15 }, 'كوفي ميكس': { key: 'p7', stock: 50, price: 20 }, 'كوفي ميكس 4*1': { key: 'p8', stock: 50, price: 20 }, 'نسكافيه 3*1': { key: 'p9', stock: 50, price: 20 }, 'نسكافيه 2*1': { key: 'p10', stock: 50, price: 18 }, 'نسكافيه بلاك': { key: 'p11', stock: 50, price: 15 }, 'كابتشينو بندق': { key: 'p12', stock: 50, price: 25 }, 'كابتشينو موكا': { key: 'p13', stock: 50, price: 25 }, 'كابتشينو لاتيه': { key: 'p14', stock: 50, price: 25 }, 'هوت شوكلت': { key: 'p15', stock: 50, price: 25 }, 'قهوة تركي': { key: 'p16', stock: 50, price: 20 }, 'قهوة فرنساوي': { key: 'p17', stock: 50, price: 20 }, 'قرفة بحليب': { key: 'p18', stock: 50, price: 18 }, 'شاي بحليب': { key: 'p19', stock: 50, price: 18 } };
         let inventory = {};
 
+        // Toast Notification System
+        function showToast(message, type) {
+            type = type || 'info';
+            var container = document.getElementById('toastContainer');
+            var toast = document.createElement('div');
+            toast.className = 'toast toast-' + type;
+            var icons = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠' };
+            toast.innerHTML = '<span class="toast-icon">' + (icons[type] || 'ℹ') + '</span><span class="toast-msg">' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(function() { toast.classList.add('toast-show'); }, 10);
+            setTimeout(function() {
+                toast.classList.remove('toast-show');
+                setTimeout(function() { toast.remove(); }, 300);
+            }, 3000);
+        }
+
+        // Dark Mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            var isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            var btn = document.querySelector('.dark-mode-btn');
+            btn.textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function loadDarkMode() {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+                var btn = document.querySelector('.dark-mode-btn');
+                if (btn) btn.textContent = '☀️';
+            }
+        }
+
         window.addEventListener('load', function() {
-            const admin = localStorage.getItem('adminUser');
+            loadDarkMode();
+            var admin = localStorage.getItem('adminUser');
             if (!admin || !adminUsers[admin]) { window.location.href = "login.html"; }
             else {
-                document.getElementById('adminNameDisplay').textContent = `مرحباً، ${adminUsers[admin].name}`;
+                document.getElementById('adminNameDisplay').textContent = '\u0645\u0631\u062d\u0628\u0627\u064b\u060c ' + adminUsers[admin].name;
                 loadInventory(); loadOrders();
             }
         });
@@ -81,95 +119,110 @@
         function adminLogout() { localStorage.removeItem('adminUser'); window.location.href = "login.html"; }
 
         function loadInventory() {
-            const savedRaw = localStorage.getItem('inventory');
+            var savedRaw = localStorage.getItem('inventory');
             inventory = Object.assign({}, defaultInventory);
             if (savedRaw) {
-                let saved = JSON.parse(savedRaw);
-                for (let n in saved) inventory[n] = saved[n];
+                var saved = JSON.parse(savedRaw);
+                for (var n in saved) inventory[n] = saved[n];
             }
             renderInventoryGrid();
         }
 
         function renderInventoryGrid() {
-            const grid = document.getElementById('inventoryGrid');
+            var grid = document.getElementById('inventoryGrid');
             grid.innerHTML = '';
-            for (const [name, data] of Object.entries(inventory)) {
-                grid.innerHTML += `<div class="inventory-card"><h3>${name}</h3><p>السعر: ${data.price}</p><div class="inventory-info"><div class="quantity-input"><button onclick="changeInv('${data.key}',-1)">-</button><input type="number" id="stock-${data.key}" value="${data.stock}"><button onclick="changeInv('${data.key}',1)">+</button></div><button onclick="saveInv('${data.key}')" class="save-btn">💾 حفظ</button></div></div>`;
+            for (var name in inventory) {
+                var data = inventory[name];
+                grid.innerHTML += '<div class="inventory-card"><h3>' + name + '</h3><p>السعر: ' + data.price + ' جنيه</p><div class="inventory-info"><div class="quantity-input"><button onclick="changeInv(\'' + data.key + '\',-1)">-</button><input type="number" id="stock-' + data.key + '" value="' + data.stock + '"><button onclick="changeInv(\'' + data.key + '\',1)">+</button></div><button onclick="saveInv(\'' + data.key + '\')" class="save-btn">💾 حفظ</button></div></div>';
             }
         }
 
-        function changeInv(key, val) { let inp = document.getElementById('stock-'+key); inp.value = Math.max(0, parseInt(inp.value) + val); }
-        function saveInv(key) { 
-            for(let n in inventory) if(inventory[n].key === key) inventory[n].stock = parseInt(document.getElementById('stock-'+key).value);
-            localStorage.setItem('inventory', JSON.stringify(inventory)); alert('تم الحفظ');
+        function changeInv(key, val) { var inp = document.getElementById('stock-'+key); inp.value = Math.max(0, parseInt(inp.value) + val); }
+        function saveInv(key) {
+            for(var n in inventory) if(inventory[n].key === key) inventory[n].stock = parseInt(document.getElementById('stock-'+key).value);
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+            showToast('تم حفظ المخزون بنجاح', 'success');
         }
 
         function loadOrders() {
-            const orders = JSON.parse(localStorage.getItem('orders')) || [];
-            const tbody = document.getElementById('ordersTableBody');
+            var orders = JSON.parse(localStorage.getItem('orders')) || [];
+            var tbody = document.getElementById('ordersTableBody');
             tbody.innerHTML = '';
             if (orders.length === 0) { document.getElementById('noOrders').style.display = 'block'; return; }
             document.getElementById('noOrders').style.display = 'none';
-            orders.forEach((o, i) => {
-                const statusClass = o.status === 'موافق عليه' ? 'approved' : 'pending';
-                tbody.innerHTML += `<tr><td>${i+1}</td><td>${o.customerName}</td><td>${o.items.map(it=>`${it.name} (${it.qty})`).join(', ')}</td><td>${o.notes||'-'}</td><td>${o.date}</td><td>${o.adminRecipient||'-'}</td><td><span class="status ${statusClass}">${o.status}</span></td><td class="actions">${o.status === 'قيد المراجعة' ? `<button onclick="approveOrder(${i})" class="approve-btn">✓</button><button onclick="rejectOrder(${i})" class="reject-btn">✕</button>` : `<button onclick="alert('طلب مكتمل')" class="view-btn">👁️</button>`}</td></tr>`;
+            orders.forEach(function(o, i) {
+                var statusClass = o.status === 'موافق عليه' ? 'approved' : 'pending';
+                var totalDisplay = o.total ? o.total + ' جنيه' : '-';
+                tbody.innerHTML += '<tr><td>' + (i+1) + '</td><td>' + o.customerName + '</td><td>' + o.items.map(function(it){ return it.name + ' (' + it.qty + ')'; }).join(', ') + '</td><td>' + totalDisplay + '</td><td>' + (o.notes||'-') + '</td><td>' + o.date + '</td><td>' + (o.adminRecipient||'-') + '</td><td><span class="status ' + statusClass + '">' + o.status + '</span></td><td class="actions">' + (o.status === 'قيد المراجعة' ? '<button onclick="approveOrder(' + i + ')" class="approve-btn">✓</button><button onclick="rejectOrder(' + i + ')" class="reject-btn">✕</button>' : '<button onclick="showToast(\'طلب مكتمل\', \'info\')" class="view-btn">👁️</button>') + '</td></tr>';
             });
         }
 
         function approveOrder(i) {
-            let orders = JSON.parse(localStorage.getItem('orders'));
-            let admin = localStorage.getItem('adminUser');
-            orders[i].items.forEach(it => { if(inventory[it.name]) inventory[it.name].stock -= it.qty; });
+            var orders = JSON.parse(localStorage.getItem('orders'));
+            var admin = localStorage.getItem('adminUser');
+            orders[i].items.forEach(function(it) { if(inventory[it.name]) inventory[it.name].stock -= it.qty; });
             orders[i].status = 'موافق عليه';
             orders[i].adminRecipient = adminUsers[admin].name;
             localStorage.setItem('orders', JSON.stringify(orders));
             localStorage.setItem('inventory', JSON.stringify(inventory));
             loadOrders(); renderInventoryGrid();
+            showToast('تمت الموافقة على الطلب', 'success');
         }
 
         function rejectOrder(i) {
-            let orders = JSON.parse(localStorage.getItem('orders'));
+            var orders = JSON.parse(localStorage.getItem('orders'));
             orders.splice(i, 1);
             localStorage.setItem('orders', JSON.stringify(orders));
             loadOrders();
+            showToast('تم رفض الطلب', 'error');
         }
 
-        // --- استعادة كود التقارير التفصيلي الأصلي ---
         function generateWeeklyReport() {
-            const orders = JSON.parse(localStorage.getItem('orders')) || [];
-            const approvedOrders = orders.filter(o => o.status === 'موافق عليه');
-            if (approvedOrders.length === 0) { document.getElementById('reportContent').innerHTML = '<p>لا توجد طلبات</p>'; return; }
+            var orders = JSON.parse(localStorage.getItem('orders')) || [];
+            var approvedOrders = orders.filter(function(o) { return o.status === 'موافق عليه'; });
+            if (approvedOrders.length === 0) { document.getElementById('reportContent').innerHTML = '<p style="color:#999; text-align:center;">لا توجد طلبات موافق عليها</p>'; return; }
 
-            const customerOrders = {};
-            approvedOrders.forEach(order => {
+            var customerOrders = {};
+            var totalRevenue = 0;
+            approvedOrders.forEach(function(order) {
                 if (!customerOrders[order.customerName]) customerOrders[order.customerName] = [];
                 customerOrders[order.customerName].push(order);
+                if (order.total) totalRevenue += order.total;
             });
 
-            let reportHTML = `<div class="report-header"><h3>📊 التقرير الأسبوعي التفصيلي</h3><p>تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}</p></div>`;
-            
-            for (const [name, orders] of Object.entries(customerOrders)) {
-                reportHTML += `<div class="customer-report"><h5>👤 العميل: ${name}</h5><table class="admin-table"><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>المنتجات</th><th>المستلم</th><th>ملاحظات</th></tr></thead><tbody>`;
-                orders.forEach(o => {
-                    reportHTML += `<tr><td>#${o.id}</td><td>${o.date}</td><td>${o.items.map(it=>`${it.name} (${it.qty})`).join(', ')}</td><td>${o.adminRecipient}</td><td>${o.notes || '-'}</td></tr>`;
+            var reportHTML = '<div class="report-header"><h3>📊 التقرير الأسبوعي التفصيلي</h3><p>تاريخ التقرير: ' + new Date().toLocaleDateString('ar-EG') + '</p></div>';
+
+            reportHTML += '<div class="report-summary"><div class="summary-item"><span>إجمالي الطلبات</span><strong>' + approvedOrders.length + '</strong></div><div class="summary-item"><span>عدد العملاء</span><strong>' + Object.keys(customerOrders).length + '</strong></div><div class="summary-item"><span>إجمالي الدخل</span><strong>' + totalRevenue + ' جنيه</strong></div></div>';
+
+            for (var name in customerOrders) {
+                var custOrders = customerOrders[name];
+                reportHTML += '<div class="customer-report"><h5>👤 العميل: ' + name + '</h5><table class="admin-table"><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>المنتجات</th><th>الإجمالي</th><th>المستلم</th><th>ملاحظات</th></tr></thead><tbody>';
+                custOrders.forEach(function(o) {
+                    reportHTML += '<tr><td>#' + o.id + '</td><td>' + o.date + '</td><td>' + o.items.map(function(it){ return it.name + ' (' + it.qty + ')'; }).join(', ') + '</td><td>' + (o.total || '-') + '</td><td>' + o.adminRecipient + '</td><td>' + (o.notes || '-') + '</td></tr>';
                 });
-                reportHTML += `</tbody></table></div>`;
+                reportHTML += '</tbody></table></div>';
             }
             document.getElementById('reportContent').innerHTML = reportHTML;
+            showToast('تم إنشاء التقرير بنجاح', 'success');
         }
 
         function downloadReport() {
-            const content = document.getElementById('reportContent').innerText;
-            const blob = new Blob([content], {type: 'text/plain'});
-            const a = document.createElement('a');
+            var content = document.getElementById('reportContent').innerText;
+            if (!content || content.trim() === 'اضغط على "إنشاء تقرير" لعرض التقارير') {
+                showToast('أنشئ التقرير أولاً', 'warning');
+                return;
+            }
+            var blob = new Blob([content], {type: 'text/plain'});
+            var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'تقرير_المبيعات.txt';
             a.click();
+            showToast('جاري تحميل التقرير...', 'info');
         }
 
         function switchTab(t) {
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
             document.getElementById(t+'Tab').classList.add('active');
             event.target.classList.add('active');
         }

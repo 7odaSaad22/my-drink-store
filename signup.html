@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب - متجر المشروبات</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .auth-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; text-align: center; animation: fadeIn 0.5s; }
+        .auth-box h2 { color: #333; margin-bottom: 10px; }
+        .auth-box p.subtitle { color: #888; margin-bottom: 25px; font-size: 14px; }
+        .form-group { margin-bottom: 15px; text-align: right; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 14px; }
+        input { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; box-sizing: border-box; font-size: 14px; transition: border-color 0.3s; }
+        input:focus { outline: none; border-color: #667eea; }
+        .btn-main { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .switch { margin-top: 20px; font-size: 14px; color: #666; }
+        .switch a { color: #667eea; text-decoration: none; font-weight: bold; }
+        .switch a:hover { text-decoration: underline; }
+        .error-msg { color: #f44336; font-size: 13px; margin-top: 5px; display: none; }
+        .success-msg { color: #4CAF50; font-size: 14px; margin-top: 15px; display: none; padding: 10px; background: #e8f5e9; border-radius: 8px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="auth-box">
+        <h2>إنشاء حساب جديد</h2>
+        <p class="subtitle">سجّل حساب عشان تقدر تطلب من المتجر</p>
+        <form id="signupForm">
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="fullName" placeholder="مثال: أحمد محمد" required>
+            </div>
+            <div class="form-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="username" placeholder="اسم المستخدم للدخول" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="password" placeholder="كلمة المرور" required minlength="4">
+            </div>
+            <div class="form-group">
+                <label>تأكيد كلمة المرور</label>
+                <input type="password" id="confirmPassword" placeholder="أعد كتابة كلمة المرور" required>
+            </div>
+            <p class="error-msg" id="errorMsg"></p>
+            <p class="success-msg" id="successMsg"></p>
+            <button type="submit" class="btn-main">إنشاء الحساب</button>
+        </form>
+        <p class="switch">عندك حساب؟ <a href="login.html">تسجيل الدخول</a></p>
+    </div>
+
+    <script>
+        document.getElementById('signupForm').onsubmit = function(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('fullName').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            if (password !== confirmPassword) {
+                errorMsg.textContent = 'كلمة المرور غير متطابقة';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 4) {
+                errorMsg.textContent = 'كلمة المرور يجب أن تكون 4 أحرف على الأقل';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('registeredUsers')) || {};
+
+            if (users[username]) {
+                errorMsg.textContent = 'اسم المستخدم مسجل بالفعل';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const newId = Object.keys(users).length + 100;
+            users[username] = { pw: password, id: newId, fullName: fullName };
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+
+            successMsg.textContent = 'تم إنشاء الحساب بنجاح! جاري التحويل...';
+            successMsg.style.display = 'block';
+
+            setTimeout(function() {
+                window.location.href = 'login.html';
+            }, 1500);
+        };
+    </script>
+</body>
+</html>
